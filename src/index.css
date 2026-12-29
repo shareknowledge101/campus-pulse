@@ -1,0 +1,52 @@
+@import "tailwindcss";
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+    background-color: #060b19;
+    color: #f1f5f9;
+    overflow: hidden;
+  }
+}
+
+@keyframes pulseGlow {
+  0%, 100% {
+    box-shadow: 0 0 14px rgba(0, 240, 255, 0.28);
+  }
+  50% {
+    box-shadow: 0 0 26px rgba(255, 0, 200, 0.35);
+  }
+}
+
+@keyframes popIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.glow-cyan {
+  box-shadow: 0 0 18px rgba(0, 240, 255, 0.25);
+}
+
+.glow-pulse {
+  animation: pulseGlow 3.2s ease-in-out infinite;
+}
+
+.msg-pop {
+  animation: popIn 0.22s ease-out both;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
