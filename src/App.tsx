@@ -91,7 +91,7 @@ export function App() {
   const loadRoomMessages = useCallback(async (roomId: string) => {
     const { data: msgs, error: msgError } = await supabase
       .from('messages')
-      .select('id, room_id, user_id, body, created_at, profiles(full_name, school, major)')
+      .select('id, room_id, user_id, body, created_at, profiles!messages_user_id_fkey(full_name, school, major)')
       .eq('room_id', roomId)
       .order('created_at', { ascending: true })
       .limit(100);
