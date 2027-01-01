@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { ThemeSquashToggle, type ThemeMode } from './ThemeSquashToggle';
+import { FeatureHandoffSkeleton } from './FeatureHandoffSkeleton';
 
 interface LandingPageProps {
   theme?: ThemeMode;
@@ -214,25 +215,8 @@ export function LandingPage({ theme: controlledTheme, onToggleTheme }: LandingPa
         </section>
       </main>
 
-      {/* Feature Grid */}
-      <section className="safe-bottom relative z-10 mx-auto grid w-full max-w-6xl grid-cols-1 gap-4 px-4 pb-12 sm:grid-cols-2 sm:px-6 lg:grid-cols-4">
-        {FEATURE_CARDS.map(({ icon: Icon, title, desc }) => (
-          <div
-            key={title}
-            className={`rounded-2xl border p-4 transition-colors duration-300 ${
-              isDark
-                ? 'border-white/10 bg-[#0b1328]/80 hover:border-cyan-400/40'
-                : 'border-slate-200 bg-white hover:border-amber-400/60'
-            }`}
-          >
-            <Icon className="h-5 w-5 text-cyan-400" />
-            <h2 className="mt-3 text-sm font-bold">{title}</h2>
-            <p className={`mt-1.5 text-xs leading-relaxed ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>
-              {desc}
-            </p>
-          </div>
-        ))}
-      </section>
+      {/* Feature HandoffSkeleton */}
+      <FeatureHandoffSkeleton theme={theme} loading={loading} />
     </div>
   );
 }
