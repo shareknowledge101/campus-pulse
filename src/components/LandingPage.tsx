@@ -2,11 +2,8 @@ import { useState } from 'react';
 import {
   ArrowRight,
   Flame,
-  Hash,
-  MessageSquare,
   ShieldCheck,
-  Sparkles,
-  Timer
+  Sparkles
 } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { ThemeSquashToggle, type ThemeMode } from './ThemeSquashToggle';
