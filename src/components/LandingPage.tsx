@@ -17,29 +17,6 @@ interface LandingPageProps {
   onToggleTheme?: () => void;
 }
 
-const FEATURE_CARDS = [
-  {
-    icon: Hash,
-    title: 'Campus Study Rooms',
-    desc: 'Jump into #analyse-s1, #algo-python, or #lounge-darija with pinned exam packs.'
-  },
-  {
-    icon: Timer,
-    title: 'Server-Verified Pomodoro',
-    desc: 'Focus cycles settle through Postgres RPC so XP and daily streaks stay tamper-resistant.'
-  },
-  {
-    icon: MessageSquare,
-    title: 'Realtime & Presence',
-    desc: 'Live messages, emoji reactions, and room headcounts synced across desktop and mobile.'
-  },
-  {
-    icon: ShieldCheck,
-    title: 'Memory-Only Session',
-    desc: 'Zero localStorage auth tokens—paired with RLS policies and column-restricted updates.'
-  }
-];
-
 export function LandingPage({ theme: controlledTheme, onToggleTheme }: LandingPageProps) {
   const [localTheme, setLocalTheme] = useState<ThemeMode>('dark');
   const [loading, setLoading] = useState(false);
