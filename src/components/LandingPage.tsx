@@ -8,6 +8,8 @@ import {
 import { supabase } from '../lib/supabase';
 import { ThemeSquashToggle, type ThemeMode } from './ThemeSquashToggle';
 import { FeatureHandoffSkeleton } from './FeatureHandoffSkeleton';
+import { CampusBackdrop } from './CampusBackdrop';
+import { SchoolFilterBar, type SchoolFilter } from './SchoolFilterBar';
 
 interface LandingPageProps {
   theme?: ThemeMode;
@@ -18,6 +20,8 @@ export function LandingPage({ theme: controlledTheme, onToggleTheme }: LandingPa
   const [localTheme, setLocalTheme] = useState<ThemeMode>('dark');
   const [loading, setLoading] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
+  const [schoolFilter, setSchoolFilter] = useState<SchoolFilter>('ALL');
+
 
   const theme = controlledTheme ?? localTheme;
   const isDark = theme === 'dark';
@@ -49,19 +53,12 @@ export function LandingPage({ theme: controlledTheme, onToggleTheme }: LandingPa
     <div
       className={`relative min-h-dvh overflow-x-hidden transition-colors duration-300 ${
         isDark
-          ? 'bg-[#060b19] text-slate-100 selection:bg-cyan-400/30'
-          : 'bg-slate-50 text-slate-900 selection:bg-amber-300/50'
+          ? 'text-slate-100 selection:bg-[#22D3EE]/30'
+          : 'text-slate-900 selection:bg-[#FBBF24]/40'
       }`}
     >
-      {/* Ambient glow */}
-      <div
-        aria-hidden="true"
-        className={`pointer-events-none absolute inset-x-0 -top-40 h-96 blur-3xl transition-opacity duration-500 ${
-          isDark
-            ? 'bg-[radial-gradient(circle_at_top,rgba(34,211,238,0.22),rgba(217,70,239,0.12)_45%,transparent_75%)]'
-            : 'bg-[radial-gradient(circle_at_top,rgba(251,191,36,0.35),rgba(14,165,233,0.16)_45%,transparent_75%)]'
-        }`}
-      />
+      <CampusBackdrop theme={theme} />
+
 
       {/* Header */}
       <header className="safe-top relative z-10 mx-auto flex w-full max-w-6xl items-center justify-between px-4 py-4 sm:px-6">
@@ -140,6 +137,17 @@ export function LandingPage({ theme: controlledTheme, onToggleTheme }: LandingPa
             </div>
           )}
         </section>
+
+
+        <div className="mb-3">
+          <SchoolFilterBar
+            theme={theme}
+            selected={schoolFilter}
+            onSelect={setSchoolFilter}
+            mode="study"
+            liveMic
+          />
+        </div>
 
         {/* Preview Card */}
         <section className="md:col-span-5">

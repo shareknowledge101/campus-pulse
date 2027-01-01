@@ -5,6 +5,8 @@ import { supabase } from './lib/supabase';
 import { LandingPage } from './components/LandingPage';
 import { PomodoroBar } from './components/PomodoroBar';
 import { ProfileModal, type UserProfile } from './components/ProfileModal';
+import { CampusBackdrop } from './components/CampusBackdrop';
+import { ThemeSquashToggle, type ThemeMode } from './components/ThemeSquashToggle';
 
 interface RoomRow {
   id: string;
@@ -50,9 +52,22 @@ export function App() {
   const [profileOpen, setProfileOpen] = useState(false);
   const [onlineCount, setOnlineCount] = useState(1);
   const feedEndRef = useRef<HTMLDivElement | null>(null);
+  const [theme, setTheme] = useState<ThemeMode>('dark');
+  const toggleTheme = () => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
+
+  const isDark = theme === 'dark';
 
   const loadProfile = useCallback(async (userId: string) => {
-    const { data } = await supabase.from('profiles').select('*').eq('id', userId).single();
+    const { data, error: profileError } = await supabase
+      .from('profiles')
+      .select('*')
+      .eq('id', userId)
+      .maybeSingle();
+
+    if (profileError) {
+      setError(profileError.message);
+      return;
+    }
     if (data) setProfile(data as UserProfile);
   }, []);
 
@@ -91,7 +106,9 @@ export function App() {
   const loadRoomMessages = useCallback(async (roomId: string) => {
     const { data: msgs, error: msgError } = await supabase
       .from('messages')
-      .select('id, room_id, user_id, body, created_at, profiles!messages_user_id_fkey(full_name, school, major)')
+      .select(
+        'id, room_id, user_id, body, created_at, profiles!messages_user_id_fkey(full_name, school, major)'
+      )
       .eq('room_id', roomId)
       .order('created_at', { ascending: true })
       .limit(100);
@@ -253,52 +270,94 @@ export function App() {
       .update({ school, major })
       .eq('id', session.user.id)
       .select('*')
-      .single();
+      .maybeSingle();
     if (data) setProfile(data as UserProfile);
   };
 
   if (!authReady) {
     return (
-      <div className="flex min-h-dvh items-center justify-center bg-[#060b19] text-sm text-cyan-300">
-        Loading session...
+      <div className="relative flex min-h-dvh items-center justify-center text-sm">
+        <CampusBackdrop theme={theme} />
+        <span
+          className={`relative z-10 font-medium ${
+            isDark ? 'text-cyan-300' : 'text-cyan-700'
+          }`}
+        >
+          Loading session...
+        </span>
       </div>
     );
   }
 
   if (!session) {
-    return <LandingPage />;
+    return <LandingPage theme={theme} onToggleTheme={toggleTheme} />;
   }
 
-  const accentClasses: Record<RoomRow['accent'], string> = {
-    cyan: 'border-cyan-400/50 text-cyan-300 bg-cyan-400/10',
-    emerald: 'border-emerald-400/50 text-emerald-300 bg-emerald-400/10',
-    fuchsia: 'border-fuchsia-400/50 text-fuchsia-300 bg-fuchsia-400/10',
-    amber: 'border-amber-400/50 text-amber-300 bg-amber-400/10'
-  };
+  const accentClasses: Record<RoomRow['accent'], string> = isDark
+    ? {
+        cyan: 'border-cyan-400/50 text-cyan-300 bg-cyan-400/10',
+        emerald: 'border-emerald-400/50 text-emerald-300 bg-emerald-400/10',
+        fuchsia: 'border-fuchsia-400/50 text-fuchsia-300 bg-fuchsia-400/10',
+        amber: 'border-amber-400/50 text-amber-300 bg-amber-400/10'
+      }
+    : {
+        cyan: 'border-cyan-600/40 text-cyan-900 bg-cyan-500/15',
+        emerald: 'border-emerald-600/40 text-emerald-900 bg-emerald-500/15',
+        fuchsia: 'border-fuchsia-600/40 text-fuchsia-900 bg-fuchsia-500/15',
+        amber: 'border-amber-600/40 text-amber-900 bg-amber-500/15'
+      };
 
   return (
-    <div className="min-h-dvh bg-[#060b19] text-slate-100 md:flex md:justify-center md:p-4">
-      <div className="flex h-dvh w-full max-w-5xl flex-col overflow-hidden bg-[#060b19] md:h-[calc(100dvh-2rem)] md:grid md:grid-cols-12 md:rounded-3xl md:border md:border-cyan-400/20">
-        <aside className="hidden flex-col border-r border-white/10 bg-[#080f20] p-4 md:col-span-4 md:flex lg:col-span-3">
+    <div
+      className={`relative min-h-dvh transition-colors duration-300 md:flex md:justify-center md:p-4 ${
+        isDark ? 'text-slate-100' : 'text-slate-900'
+      }`}
+    >
+      <CampusBackdrop theme={theme} />
+
+      <div
+        className={`relative z-10 flex h-dvh w-full max-w-5xl flex-col overflow-hidden backdrop-blur-xl transition-colors duration-300 md:grid md:h-[calc(100dvh-2rem)] md:grid-cols-12 md:rounded-3xl md:border ${
+          isDark
+            ? 'bg-slate-900/60 md:border-white/10 md:shadow-2xl md:shadow-cyan-950/40'
+            : 'bg-white/75 md:border-slate-900/10 md:shadow-xl md:shadow-slate-300/50'
+        }`}
+      >
+        <aside
+          className={`hidden flex-col border-r p-4 md:col-span-4 md:flex lg:col-span-3 ${
+            isDark ? 'border-white/10 bg-slate-950/45' : 'border-slate-900/10 bg-white/55'
+          }`}
+        >
           <button
             type="button"
             onClick={() => setProfileOpen(true)}
-            className="flex items-center gap-3 rounded-2xl border border-white/10 bg-[#0d1730] p-3 text-left transition hover:border-cyan-400/40"
+            className={`flex items-center gap-3 rounded-2xl border p-3 text-left transition ${
+              isDark
+                ? 'border-white/10 bg-slate-900/70 hover:border-cyan-400/40'
+                : 'border-slate-900/10 bg-white/80 hover:border-amber-500/50'
+            }`}
           >
             <div className="glow-cyan flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-cyan-400 to-fuchsia-500 text-xs font-extrabold text-[#060b19]">
               {(profile?.full_name || 'CP').slice(0, 2).toUpperCase()}
             </div>
             <div className="min-w-0">
-              <div className="truncate text-sm font-bold text-white">
+              <div
+                className={`truncate text-sm font-bold ${isDark ? 'text-white' : 'text-slate-900'}`}
+              >
                 {profile?.full_name ?? 'Student'}
               </div>
-              <div className="truncate text-[11px] text-cyan-300">
+              <div
+                className={`truncate text-[11px] ${isDark ? 'text-cyan-300' : 'text-cyan-700'}`}
+              >
                 {profile?.school ?? 'ENSA Tétouan'}
               </div>
             </div>
           </button>
 
-          <div className="mt-4 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+          <div
+            className={`mt-4 text-[11px] font-semibold uppercase tracking-wider ${
+              isDark ? 'text-slate-500' : 'text-slate-400'
+            }`}
+          >
             Rooms
           </div>
           <div className="mt-2 space-y-1.5">
@@ -309,17 +368,23 @@ export function App() {
                   key={room.id}
                   type="button"
                   onClick={() => setActiveRoomId(room.id)}
-                  className={`flex w-full items-center justify-between rounded-xl border px-3 py-2.5 text-left text-xs font-semibold transition ${
+                  className={`flex w-full items-center justify-between rounded-xl border px-3 py-2.5 text-left text-xs font-semibold transition hover:scale-[1.02] active:scale-[0.98] ${
                     active
                       ? accentClasses[room.accent]
-                      : 'border-transparent text-slate-400 hover:bg-white/[0.04] hover:text-slate-200'
+                      : isDark
+                        ? 'border-transparent text-slate-400 hover:bg-white/[0.04] hover:text-slate-200'
+                        : 'border-transparent text-slate-600 hover:bg-slate-900/[0.04] hover:text-slate-900'
                   }`}
                 >
                   <span className="flex items-center gap-2 truncate">
-                    <Hash className="h-3.5 w-3.5 shrink-0" />
+                    <Hash className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} />
                     <span className="truncate">{room.name.replace('#', '')}</span>
                   </span>
-                  <span className="text-[10px] text-slate-400">{room.city.split(' ')[0]}</span>
+                  <span
+                    className={`text-[10px] ${isDark ? 'text-slate-400' : 'text-slate-500'}`}
+                  >
+                    {room.city.split(' ')[0]}
+                  </span>
                 </button>
               );
             })}
@@ -327,7 +392,13 @@ export function App() {
         </aside>
 
         <div className="flex min-h-0 flex-1 flex-col md:col-span-8 lg:col-span-9">
-          <header className="flex items-center justify-between border-b border-white/10 bg-[#091124]/95 px-4 py-3">
+          <header
+            className={`safe-top flex items-center justify-between border-b px-4 py-3 backdrop-blur-xl ${
+              isDark
+                ? 'border-white/10 bg-slate-950/60'
+                : 'border-slate-900/10 bg-white/70'
+            }`}
+          >
             <button
               type="button"
               onClick={() => setProfileOpen(true)}
@@ -337,34 +408,62 @@ export function App() {
                 {(profile?.full_name || 'CP').slice(0, 2).toUpperCase()}
               </div>
               <div>
-                <div className="text-sm font-bold text-white">CampusPulse</div>
-                <div className="text-[11px] text-slate-400">{profile?.school ?? 'ENSA Tétouan'}</div>
+                <div className={`text-sm font-bold ${isDark ? 'text-white' : 'text-slate-900'}`}>
+                  CampusPulse
+                </div>
+                <div className={`text-[11px] ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
+                  {profile?.school ?? 'ENSA Tétouan'}
+                </div>
               </div>
             </button>
 
             <div className="hidden items-center gap-2 md:flex">
-              <Hash className="h-4 w-4 text-cyan-300" />
-              <span className="text-sm font-bold text-white">{activeRoom?.name ?? '#room'}</span>
-              <span className="text-xs text-slate-400">· {activeRoom?.city}</span>
+              <Hash
+                className={`h-4 w-4 ${isDark ? 'text-cyan-300' : 'text-cyan-700'}`}
+                strokeWidth={1.75}
+              />
+              <span className={`text-sm font-bold ${isDark ? 'text-white' : 'text-slate-900'}`}>
+                {activeRoom?.name ?? '#room'}
+              </span>
+              <span className={`text-xs ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
+                · {activeRoom?.city}
+              </span>
             </div>
 
             <div className="flex items-center gap-2">
-              <span className="flex items-center gap-1 rounded-full border border-emerald-400/30 bg-emerald-400/10 px-2.5 py-1 text-xs font-bold text-emerald-300">
-                <Users className="h-3.5 w-3.5" />
+              <span
+                className={`flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-bold ${
+                  isDark
+                    ? 'border-emerald-400/30 bg-emerald-400/10 text-emerald-300'
+                    : 'border-emerald-600/30 bg-emerald-500/15 text-emerald-800'
+                }`}
+              >
+                <Users className="h-3.5 w-3.5" strokeWidth={1.75} />
                 {onlineCount}
               </span>
               <button
                 type="button"
                 onClick={() => setProfileOpen(true)}
-                className="flex items-center gap-1 rounded-full border border-amber-400/35 bg-amber-400/10 px-2.5 py-1 text-xs font-bold text-amber-300"
+                className={`flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-bold ${
+                  isDark
+                    ? 'border-amber-400/35 bg-amber-400/10 text-amber-300'
+                    : 'border-amber-600/30 bg-amber-500/15 text-amber-800'
+                }`}
               >
-                <Flame className="h-3.5 w-3.5" />
+                <Flame className="h-3.5 w-3.5" strokeWidth={1.75} />
                 {profile?.streak_days ?? 1}d
               </button>
+              <div className="origin-right scale-75 sm:scale-90">
+                <ThemeSquashToggle theme={theme} onToggle={toggleTheme} />
+              </div>
             </div>
           </header>
 
-          <nav className="no-scrollbar flex gap-2 overflow-x-auto border-b border-white/10 bg-[#080f20] px-3 py-2 md:hidden">
+          <nav
+            className={`no-scrollbar flex gap-2 overflow-x-auto border-b px-3 py-2 md:hidden ${
+              isDark ? 'border-white/10 bg-slate-950/45' : 'border-slate-900/10 bg-white/55'
+            }`}
+          >
             {rooms.map((room) => {
               const active = room.id === activeRoomId;
               return (
@@ -375,10 +474,12 @@ export function App() {
                   className={`flex shrink-0 items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold ${
                     active
                       ? accentClasses[room.accent]
-                      : 'border-white/10 bg-white/[0.03] text-slate-400'
+                      : isDark
+                        ? 'border-white/10 bg-white/[0.03] text-slate-400'
+                        : 'border-slate-900/10 bg-white/70 text-slate-600'
                   }`}
                 >
-                  <Hash className="h-3.5 w-3.5" />
+                  <Hash className="h-3.5 w-3.5" strokeWidth={1.75} />
                   {room.name.replace('#', '')}
                 </button>
               );
@@ -388,14 +489,29 @@ export function App() {
           <PomodoroBar onCycleComplete={handleFocusComplete} />
 
           {activeRoom && (
-            <div className="mx-3 mt-2 flex items-center gap-2 rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2 text-[11px] text-slate-300 sm:mx-4">
-              <Pin className="h-3.5 w-3.5 shrink-0 text-cyan-300" />
+            <div
+              className={`mx-3 mt-2 flex items-center gap-2 rounded-xl border px-3 py-2 text-[11px] sm:mx-4 ${
+                isDark
+                  ? 'border-white/10 bg-white/[0.04] text-slate-300'
+                  : 'border-slate-900/10 bg-white/70 text-slate-700'
+              }`}
+            >
+              <Pin
+                className={`h-3.5 w-3.5 shrink-0 ${isDark ? 'text-cyan-300' : 'text-cyan-700'}`}
+                strokeWidth={1.75}
+              />
               <span className="truncate">{activeRoom.pinned_note}</span>
             </div>
           )}
 
           {error && (
-            <div className="mx-3 mt-2 rounded-xl border border-rose-500/40 bg-rose-500/10 px-3 py-2 text-xs text-rose-200 sm:mx-4">
+            <div
+              className={`mx-3 mt-2 rounded-xl border px-3 py-2 text-xs sm:mx-4 ${
+                isDark
+                  ? 'border-rose-500/40 bg-rose-500/10 text-rose-200'
+                  : 'border-rose-500/40 bg-rose-50 text-rose-800'
+              }`}
+            >
               {error}
             </div>
           )}
@@ -417,32 +533,48 @@ export function App() {
                   <div
                     className={`max-w-[85%] rounded-2xl border px-3.5 py-2.5 sm:max-w-[70%] ${
                       isSelf
-                        ? 'border-cyan-400/40 bg-cyan-500/15 text-white'
-                        : 'border-white/10 bg-[#0d1730] text-slate-100'
+                        ? isDark
+                          ? 'border-cyan-400/40 bg-cyan-500/15 text-white'
+                          : 'border-cyan-600/30 bg-cyan-500/15 text-slate-900'
+                        : isDark
+                          ? 'border-white/10 bg-slate-900/70 text-slate-100'
+                          : 'border-slate-900/10 bg-white/85 text-slate-900'
                     }`}
                   >
                     <div className="mb-1 flex items-center justify-between gap-3 text-[10px]">
-                      <span className="font-bold text-cyan-300">
+                      <span
+                        className={`font-bold ${isDark ? 'text-cyan-300' : 'text-cyan-700'}`}
+                      >
                         {msg.profiles?.full_name ?? 'Student'}{' '}
-                        <span className="font-normal text-slate-400">
+                        <span
+                          className={`font-normal ${
+                            isDark ? 'text-slate-400' : 'text-slate-500'
+                          }`}
+                        >
                           · {msg.profiles?.school ?? 'Campus'}
                         </span>
                       </span>
-                      <span className="flex items-center gap-1.5 text-slate-500">
+                      <span
+                        className={`flex items-center gap-1.5 ${
+                          isDark ? 'text-slate-500' : 'text-slate-400'
+                        }`}
+                      >
                         {time}
                         {isSelf && (
                           <button
                             type="button"
                             onClick={() => deleteMessage(msg.id)}
-                            className="text-slate-500 hover:text-rose-300"
+                            className="hover:text-rose-400"
                             aria-label="Delete message"
                           >
-                            <Trash2 className="h-3 w-3" />
+                            <Trash2 className="h-3 w-3" strokeWidth={1.75} />
                           </button>
                         )}
                       </span>
                     </div>
-                    <p className="whitespace-pre-wrap break-words text-sm leading-snug">{msg.body}</p>
+                    <p className="whitespace-pre-wrap break-words text-sm leading-snug">
+                      {msg.body}
+                    </p>
                   </div>
 
                   <div className="mt-1 flex flex-wrap items-center gap-1 px-1">
@@ -456,8 +588,12 @@ export function App() {
                           onClick={() => toggleReaction(msg.id, emoji)}
                           className={`rounded-full border px-2 py-0.5 text-[11px] transition ${
                             info?.mine
-                              ? 'border-cyan-400/60 bg-cyan-400/15 text-cyan-200'
-                              : 'border-white/10 bg-white/[0.04] text-slate-300 hover:border-cyan-400/40'
+                              ? isDark
+                                ? 'border-cyan-400/60 bg-cyan-400/15 text-cyan-200'
+                                : 'border-cyan-600/50 bg-cyan-500/15 text-cyan-900'
+                              : isDark
+                                ? 'border-white/10 bg-white/[0.04] text-slate-300 hover:border-cyan-400/40'
+                                : 'border-slate-900/10 bg-white/75 text-slate-700 hover:border-cyan-600/40'
                           }`}
                         >
                           {emoji} {info?.count ? info.count : '+'}
@@ -476,22 +612,32 @@ export function App() {
               e.preventDefault();
               sendMessage();
             }}
-            className="flex items-center gap-2 border-t border-white/10 bg-[#091124] px-3 py-3 sm:px-4"
+            className={`safe-bottom flex items-center gap-2 border-t px-3 py-3 backdrop-blur-xl sm:px-4 ${
+              isDark
+                ? 'border-white/10 bg-slate-950/65'
+                : 'border-slate-900/10 bg-white/75'
+            }`}
           >
             <input
               value={draft}
               onChange={(e) => setDraft(e.target.value)}
               maxLength={1000}
+              enterKeyHint="send"
+              autoComplete="off"
               placeholder={`Message ${activeRoom?.name ?? '#room'}...`}
-              className="h-11 flex-1 rounded-xl border border-white/10 bg-[#060b19] px-3.5 text-sm text-white placeholder-slate-500 outline-none focus:border-cyan-400/60"
+              className={`h-11 flex-1 rounded-xl border px-3.5 text-base outline-none transition md:text-sm ${
+                isDark
+                  ? 'border-white/10 bg-[#060b19]/85 text-white placeholder-slate-500 focus:border-cyan-400/60'
+                  : 'border-slate-900/15 bg-white text-slate-900 placeholder-slate-400 focus:border-cyan-600/50'
+              }`}
             />
             <button
               type="submit"
-              disabled={sending}
-              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-cyan-400 text-[#060b19] transition hover:bg-cyan-300 disabled:opacity-50"
+              disabled={sending || !draft.trim()}
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-cyan-400 text-[#060b19] transition hover:bg-cyan-300 active:scale-95 disabled:opacity-45"
               aria-label="Send message"
             >
-              <Send className="h-4 w-4" />
+              <Send className="h-4 w-4" strokeWidth={1.75} />
             </button>
           </form>
         </div>

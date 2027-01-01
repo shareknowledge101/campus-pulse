@@ -96,3 +96,114 @@
 .handoff-sweep {
   animation: handoffSweep 1.8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
 }
+
+@import "tailwindcss";
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+    overscroll-behavior: none;
+  }
+}
+
+.safe-top {
+  padding-top: max(0.75rem, env(safe-area-inset-top));
+}
+
+.safe-bottom {
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+}
+
+.glass-panel {
+  background: linear-gradient(180deg, rgba(13, 23, 48, 0.88), rgba(6, 11, 25, 0.94));
+  backdrop-filter: blur(16px);
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@keyframes handoffSweep {
+  0% {
+    transform: translateX(-100%);
+  }
+  65%,
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+.handoff-sweep {
+  animation: handoffSweep 1.8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+/* GPU-only ambient mesh drift (30s+ calm loops) */
+@keyframes meshDriftA {
+  0%,
+  100% {
+    transform: translate3d(-4%, -3%, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(5%, 4%, 0) scale(1.08);
+  }
+}
+
+@keyframes meshDriftB {
+  0%,
+  100% {
+    transform: translate3d(5%, -2%, 0) scale(1.04);
+  }
+  50% {
+    transform: translate3d(-6%, 5%, 0) scale(0.96);
+  }
+}
+
+@keyframes blueprintBreath {
+  0%,
+  100% {
+    opacity: 0.032;
+  }
+  50% {
+    opacity: 0.055;
+  }
+}
+
+@keyframes micBarPulse {
+  0%,
+  100% {
+    transform: scaleY(0.35);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+.animate-mesh-a {
+  animation: meshDriftA 34s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-mesh-b {
+  animation: meshDriftB 42s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-blueprint-breath {
+  animation: blueprintBreath 14s ease-in-out infinite;
+  will-change: opacity;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-mesh-a,
+  .animate-mesh-b,
+  .animate-blueprint-breath,
+  .handoff-sweep {
+    animation: none !important;
+  }
+}
