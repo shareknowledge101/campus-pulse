@@ -30,9 +30,9 @@ export function SchoolFilterBar({
         ? 'border-[#FBBF24]/60 bg-[#FBBF24]/15 text-[#FBBF24] shadow-[0_0_18px_rgba(251,191,36,0.18)]'
         : 'border-amber-600/40 bg-amber-500/15 text-amber-950';
 
-  return (
-    <div className="flex flex-wrap items-center justify-between gap-2">
-      <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto py-0.5">
+    return (
+    <div className="flex w-full min-w-0 flex-wrap items-center justify-between gap-2 sm:flex-nowrap">
+      <div className="no-scrollbar flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto px-0.5 py-1">
         {MOROCCAN_SCHOOLS.map((school) => {
           const active = selected === school;
           return (
@@ -40,7 +40,7 @@ export function SchoolFilterBar({
               key={school}
               type="button"
               onClick={() => onSelect(school)}
-              className={`min-h-9 shrink-0 rounded-full border px-3 text-xs font-semibold tracking-wide transition-all duration-200 hover:scale-[1.05] active:scale-95 ${
+              className={`min-h-9 shrink-0 whitespace-nowrap rounded-full border px-3 text-xs font-semibold tracking-wide transition-all duration-200 hover:scale-[1.03] active:scale-95 ${
                 active
                   ? activeAccent
                   : isDark
@@ -56,13 +56,13 @@ export function SchoolFilterBar({
 
       {liveMic && (
         <div
-          className={`inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-[11px] font-semibold backdrop-blur-xl ${
+          className={`inline-flex h-9 shrink-0 items-center gap-2 whitespace-nowrap rounded-full border px-3 text-[11px] font-semibold backdrop-blur-xl ${
             isDark
               ? 'border-white/10 bg-slate-900/60 text-emerald-300'
               : 'border-slate-900/10 bg-white/80 text-emerald-700'
           }`}
         >
-          <Radio className="h-3.5 w-3.5 text-[#34D399]" strokeWidth={1.75} />
+          <Radio className="h-3.5 w-3.5 shrink-0 text-[#34D399]" strokeWidth={1.75} />
           <span>Live Stage</span>
           <span className="flex h-3.5 items-end gap-[2px]" aria-hidden="true">
             {[0, 180, 360, 120].map((delay, i) => (
@@ -80,4 +80,5 @@ export function SchoolFilterBar({
       )}
     </div>
   );
+
 }
