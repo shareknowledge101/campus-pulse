@@ -10,6 +10,7 @@ import { CampusBackdrop } from './CampusBackdrop';
 import { FeatureHandoffSkeleton } from './FeatureHandoffSkeleton';
 import { SchoolFilterBar, type SchoolFilter } from './SchoolFilterBar';
 import { ThemeSquashToggle, type ThemeMode } from './ThemeSquashToggle';
+import { EmailAuthPanel } from './EmailAuthPanel';
 
 interface LandingPageProps {
   theme?: ThemeMode;
