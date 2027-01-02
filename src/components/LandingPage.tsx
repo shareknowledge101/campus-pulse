@@ -194,6 +194,10 @@ export function LandingPage({ theme: controlledTheme, onToggleTheme }: LandingPa
               {authError}
             </div>
           )}
+
+          <div className="mt-4">
+            <EmailAuthPanel theme={theme} />
+          </div>
         </section>
 
         {/* Preview Card */}
